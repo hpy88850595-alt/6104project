@@ -19,7 +19,9 @@ Primal lattice attack on baby Kyber (Module-LWE) via Kannan's embedding.
 import sys
 import time
 
-from fpylll import IntegerMatrix, LLL, BKZ
+from fpylll import IntegerMatrix
+
+from lattice import progressive_bkz, required_block_size, DEFAULT_SCHEDULE
 
 from kyber import BabyKyber, Q, centre, decrypt_bits_with
 
@@ -76,34 +78,30 @@ def find_secret(B, Ap, tp, q, eta):
     return None
 
 
-def attack(pk, n, k, q=Q, eta=2, block_sizes=(None, 10, 20, 30), verbose=True):
+def attack(pk, n, k, q=Q, eta=2, schedule=DEFAULT_SCHEDULE, time_budget=None, verbose=True):
+    """Progressive-BKZ primal attack. Returns (s, method, seconds) or None."""
     A, t = pk
     Ap, tp = unroll(A, t, n, k)
     B = build_embedding(Ap, tp, q)
-    t0 = time.time()
-    for bs in block_sizes:
-        if bs is None:
-            LLL.reduction(B)
-            method = "LLL"
-        else:
-            par = BKZ.Param(block_size=bs, max_loops=8, flags=BKZ.AUTO_ABORT | BKZ.MAX_LOOPS)
-            for ft in ("long double", "mpfr"):
-                try:
-                    BKZ.reduction(B, par, float_type=ft, precision=120 if ft == "mpfr" else 0)
-                    break
-                except RuntimeError:
-                    continue
-            method = f"BKZ-{bs}"
-        elapsed = time.time() - t0
-        s_flat = find_secret(B, Ap, tp, q, eta)
-        if s_flat is not None:
-            if verbose:
-                print(f"  [+] {method}: found secret after {elapsed:.2f}s")
-            s = [s_flat[i * n:(i + 1) * n] for i in range(k)]
-            return s, method, elapsed
-        if verbose:
-            print(f"  [-] {method}: no secret yet ({elapsed:.2f}s)")
-    return None
+
+    def check(basis):
+        return find_secret(basis, Ap, tp, q, eta)
+
+    res = progressive_bkz(B, check, schedule=schedule, time_budget=time_budget, verbose=verbose)
+    if res is None:
+        return None
+    s_flat, method, secs = res
+    return [s_flat[i * n:(i + 1) * n] for i in range(k)], method, secs
+
+
+def predicted_block_size(n, k, q=Q, eta=2):
+    """2016-estimate block size for these parameters (None means below 50)."""
+    import math
+    m = ns = n * k
+    var = eta / 2.0
+    dim = m + ns + 1
+    return required_block_size(dim, m * math.log2(q),
+                               0.5 * math.log2((m + ns) * var + 1))
 
 
 def demo(n=16, k=2, seed=7):

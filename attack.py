@@ -14,7 +14,9 @@ So the vector (f, g) lies in the 2N-dimensional lattice spanned by the rows of
 import sys
 import time
 
-from fpylll import IntegerMatrix, LLL, BKZ
+from fpylll import IntegerMatrix
+
+from lattice import progressive_bkz, required_block_size, DEFAULT_SCHEDULE
 
 from ntru import NTRU, conv, centre, inverse, decrypt_with, text_to_ternary, ternary_to_text
 
@@ -48,32 +50,26 @@ def candidate_keys(B, h, N, p, q):
             yield f_try, fp_try
 
 
-def attack(h, N, p, q, ciphertext=None, block_sizes=(None, 10, 20, 30), verbose=True):
-    """Try LLL first, then BKZ with growing block size. Returns (f, fp, method, seconds) or None."""
+def attack(h, N, p, q, ciphertext=None, schedule=DEFAULT_SCHEDULE, time_budget=None, verbose=True):
+    """Progressive-BKZ key recovery. Returns (f, fp, method, seconds) or None."""
     B = build_lattice(h, N, q)
-    t0 = time.time()
-    for bs in block_sizes:
-        if bs is None:
-            LLL.reduction(B)
-            method = "LLL"
-        else:
-            par = BKZ.Param(block_size=bs, max_loops=8,
-                            flags=BKZ.AUTO_ABORT | BKZ.MAX_LOOPS)
-            for ft in ("long double", "mpfr"):        # higher precision avoids Babai loops
-                try:
-                    BKZ.reduction(B, par, float_type=ft, precision=120 if ft == "mpfr" else 0)
-                    break
-                except RuntimeError:
-                    continue
-            method = f"BKZ-{bs}"
-        elapsed = time.time() - t0
-        for f_c, fp_c in candidate_keys(B, h, N, p, q):
-            if verbose:
-                print(f"  [+] {method}: found key after {elapsed:.2f}s")
-            return f_c, fp_c, method, elapsed
-        if verbose:
-            print(f"  [-] {method}: no key yet ({elapsed:.2f}s)")
-    return None
+
+    def check(basis):
+        return next(candidate_keys(basis, h, N, p, q), None)
+
+    res = progressive_bkz(B, check, schedule=schedule, time_budget=time_budget, verbose=verbose)
+    if res is None:
+        return None
+    (f_c, fp_c), method, secs = res
+    return f_c, fp_c, method, secs
+
+
+def predicted_block_size(N, q, d):
+    """2016-estimate block size for NTRU with these parameters (None means below 50)."""
+    import math
+    dim = 2 * N
+    # determinant q^N; target (f, g) has 4d+1 non-zero ternary coefficients
+    return required_block_size(dim, N * math.log2(q), 0.5 * math.log2(4 * d + 1))
 
 
 def demo(N=61, seed=7):
