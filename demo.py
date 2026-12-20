@@ -3,12 +3,13 @@ Presentation demo: break both lattice-based schemes live, one after the other.
 
     python3 demo.py           # fast: NTRU N=61, Kyber n=32 (LLL only, about 0.5 s each)
     python3 demo.py big       # NTRU N=107, Kyber n=52 (progressive BKZ up to block size
-                              #   ~28-32, about 30-40 s each; pre-record this)
+                              #   ~28-32, about 25-35 s each; pre-record this)
     python3 demo.py max       # NTRU N=127, Kyber n=64 (progressive BKZ up to block size
-                              #   ~44, about 2-3 minutes each; pre-record this)
+                              #   ~44-48, about 2.5 min for NTRU and up to ~5 min for Kyber;
+                              #   pre-record this)
 
-The BKZ block sizes and timings are the measured values in ntru_results.csv and
-kyber_results.csv.
+Timings are from the experiment CSVs and from runs of this demo (seed 7, 4 cores); they
+vary with the key and the machine.
 """
 import sys
 

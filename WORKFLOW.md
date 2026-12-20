@@ -122,8 +122,8 @@ python3 attack.py 127               # 2) 单独攻击 NTRU（参数 N）
 python3 kyber_attack.py 64 2        #    单独攻击 Kyber（参数 n k）
 
 python3 demo.py                     # 3) 演示：各约 0.5 s
-python3 demo.py big                 #    大参数版：各约 30–40 s
-python3 demo.py max                 #    最大参数版：各约 2–3 分钟
+python3 demo.py big                 #    大参数版：各约 25–35 s
+python3 demo.py max                 #    最大参数版：NTRU 约 2.5 分钟，Kyber 最多约 5 分钟
 
 python3 ntru_experiment.py 2 600    # 4) 参数实验：2 组密钥，每组最多 600 s
 python3 kyber_experiment.py 2 600   #    （实验请串行跑，并行 fpylll 不稳定）
