@@ -23,7 +23,7 @@ for n in NS:
         pk, _ = kyber.keygen()
         res = attack(pk, n, K, kyber.q, kyber.eta, time_budget=BUDGET, verbose=False)
         row = dict(n=n, k=K, module_dim=n * K, lattice_dim=2 * n * K + 1, trial=t,
-                   predicted_b=predicted_block_size(n, K, kyber.q, kyber.eta) or "<50")
+                   predicted_b=predicted_block_size(n, K, kyber.q, kyber.eta) or "<=50")
         if res is None:
             row.update(method="FAIL", seconds="")
         else:

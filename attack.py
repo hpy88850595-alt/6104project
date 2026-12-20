@@ -65,7 +65,7 @@ def attack(h, N, p, q, ciphertext=None, schedule=DEFAULT_SCHEDULE, time_budget=N
 
 
 def predicted_block_size(N, q, d):
-    """2016-estimate block size for NTRU with these parameters (None means below 50)."""
+    """2016-estimate block size for NTRU with these parameters (None means at or below 50)."""
     import math
     dim = 2 * N
     # determinant q^N; target (f, g) has 4d+1 non-zero ternary coefficients

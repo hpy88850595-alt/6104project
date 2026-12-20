@@ -95,7 +95,7 @@ def attack(pk, n, k, q=Q, eta=2, schedule=DEFAULT_SCHEDULE, time_budget=None, ve
 
 
 def predicted_block_size(n, k, q=Q, eta=2):
-    """2016-estimate block size for these parameters (None means below 50)."""
+    """2016-estimate block size for these parameters (None means at or below 50)."""
     import math
     m = ns = n * k
     var = eta / 2.0

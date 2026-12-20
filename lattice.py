@@ -109,14 +109,17 @@ def required_block_size(dim, log_det, log_target, lo=50, hi=4000):
 
     dim, log_det, log_target: lattice dimension, log2(determinant), log2(||target||).
 
-    Chen's delta estimate is only reliable for b >= 50, so lo defaults to 50 and the
-    function returns None ("below 50") when even b = 50 already suffices. Use it for
-    extrapolating to real parameters, not for the tiny block sizes measured here.
+    Chen's delta estimate is only reliable for b >= 50, so lo defaults to 50. If b = 50
+    already suffices the true required block size is at or below 50 and cannot be
+    estimated, so the function returns None (callers report "<=50") instead of a
+    misleading 50. Use it for extrapolating to real parameters, not for the tiny block
+    sizes measured here.
     """
     import math
-    for b in range(max(lo, 50), hi):
+    lo = max(lo, 50)
+    for b in range(lo, hi):
         lhs = 0.5 * math.log2(b / dim) + log_target
         rhs = (2 * b - dim - 1) * math.log2(delta_of(b)) + log_det / dim
         if lhs <= rhs:
-            return b
+            return None if b == lo else b
     return None

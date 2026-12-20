@@ -22,7 +22,7 @@ for N in NS:
         h, _ = s.keygen()
         res = attack(h, N, s.p, s.q, time_budget=BUDGET, verbose=False)
         row = dict(N=N, q=s.q, d=s.d, lattice_dim=2 * N, trial=t,
-                   predicted_b=predicted_block_size(N, s.q, s.d) or "<50")
+                   predicted_b=predicted_block_size(N, s.q, s.d) or "<=50")
         if res is None:
             row.update(method="FAIL", seconds="")
         else:
