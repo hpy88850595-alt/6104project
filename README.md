@@ -33,7 +33,8 @@ pip install -r requirements.txt
 # BKZ 块大小超过 30 需要 fplll 的剪枝策略文件，见下方"环境"一节
 
 python3 demo.py            # 展示用：两个攻击各约 0.5 秒
-python3 demo.py big        # 大参数版（NTRU N=107、Kyber n=52，各约 30 秒；建议提前录屏）
+python3 demo.py big        # 大参数版（NTRU N=107、Kyber n=52，各约 30–40 秒；建议提前录屏）
+python3 demo.py max        # 最大参数版（NTRU N=127、Kyber n=64，各约 2–3 分钟；建议提前录屏）
 
 python3 ntru.py            # NTRU 正确性测试（200 次随机加解密）
 python3 kyber.py           # Kyber 正确性测试（200 次随机加解密）
