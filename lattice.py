@@ -48,17 +48,29 @@ def _bkz_round(B, block_size, max_loops, float_type, precision):
 
 
 def progressive_bkz(B, check, schedule=DEFAULT_SCHEDULE, max_loops=6,
-                    time_budget=None, verbose=True, label=""):
+                    time_budget=None, verbose=True, label="", info=None):
     """Reduce B progressively, calling check(B) after LLL and after each block size.
 
     Returns (solution, method, seconds) or None.
+
+    If `info` is a dict it is filled in, also when nothing was found, with:
+      last_block  largest block size whose BKZ round completed (0 = only LLL ran)
+      stop        "solved", "budget" (time_budget exceeded), "aborted" (fplll error)
+                  or "schedule_end"
+      seconds     total time spent
+    The time budget is only checked between rounds, so a single long round can run well
+    past it; last_block says how far the attack really got.
     """
     t0 = time.time()
     float_type, precision = choose_float_type(B.nrows)
+    if info is None:
+        info = {}
+    info.update(last_block=0, stop="schedule_end", seconds=0.0)
     LLL.reduction(B)
     sol = check(B)
     if sol is not None:
         secs = time.time() - t0
+        info.update(stop="solved", seconds=secs)
         if verbose:
             print(f"  [+] {label}LLL: solved in {secs:.2f}s")
         return sol, "LLL", secs
@@ -72,10 +84,13 @@ def progressive_bkz(B, check, schedule=DEFAULT_SCHEDULE, max_loops=6,
             # The basis is left half-reduced, so stop rather than continue on it.
             if verbose:
                 print(f"  [!] {label}BKZ-{bs}: fplll aborted ({float_type}); stopping")
+            info.update(stop="aborted", seconds=time.time() - t0)
             break
         secs = time.time() - t0
+        info.update(last_block=bs, seconds=secs)
         sol = check(B)
         if sol is not None:
+            info["stop"] = "solved"
             if verbose:
                 print(f"  [+] {label}prog-BKZ-{bs}: solved in {secs:.2f}s")
             return sol, f"prog-BKZ-{bs}", secs
@@ -84,6 +99,7 @@ def progressive_bkz(B, check, schedule=DEFAULT_SCHEDULE, max_loops=6,
         if time_budget is not None and secs > time_budget:
             if verbose:
                 print(f"  [!] {label}time budget {time_budget}s exceeded, stopping")
+            info["stop"] = "budget"
             break
     return None
 

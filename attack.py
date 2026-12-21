@@ -50,14 +50,15 @@ def candidate_keys(B, h, N, p, q):
             yield f_try, fp_try
 
 
-def attack(h, N, p, q, ciphertext=None, schedule=DEFAULT_SCHEDULE, time_budget=None, verbose=True):
+def attack(h, N, p, q, ciphertext=None, schedule=DEFAULT_SCHEDULE, time_budget=None, verbose=True,
+           info=None):
     """Progressive-BKZ key recovery. Returns (f, fp, method, seconds) or None."""
     B = build_lattice(h, N, q)
 
     def check(basis):
         return next(candidate_keys(basis, h, N, p, q), None)
 
-    res = progressive_bkz(B, check, schedule=schedule, time_budget=time_budget, verbose=verbose)
+    res = progressive_bkz(B, check, schedule=schedule, time_budget=time_budget, verbose=verbose, info=info)
     if res is None:
         return None
     (f_c, fp_c), method, secs = res

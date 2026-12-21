@@ -25,7 +25,8 @@ for n in NS:
     for t in range(TRIALS):
         kyber = BabyKyber(n=n, k=K, seed=1000 * n + t)
         pk, _ = kyber.keygen()
-        res = attack(pk, n, K, kyber.q, kyber.eta, time_budget=BUDGET, verbose=False)
+        info = {}
+        res = attack(pk, n, K, kyber.q, kyber.eta, time_budget=BUDGET, verbose=False, info=info)
         row = dict(n=n, k=K, module_dim=n * K, lattice_dim=2 * n * K + 1, trial=t,
                    predicted_b=predicted_block_size(n, K, kyber.q, kyber.eta) or "<=50")
         if res is None:
@@ -35,6 +36,9 @@ for n in NS:
             m = [kyber.rng.getrandbits(1) for _ in range(n)]
             assert kyber.decrypt_bits(kyber.encrypt_bits(m), s) == m
             row.update(method=method, seconds=round(secs, 2))
+        # how far the attack got and why it stopped (the budget is only checked between rounds)
+        row.update(last_block=info["last_block"], stop=info["stop"],
+                   total_seconds=round(info["seconds"], 2))
         rows.append(row)
         print(row, flush=True)
 
@@ -44,7 +48,7 @@ if ONLY:
         old = [r for r in csv.DictReader(fh) if int(r["n"]) not in ONLY]
     rows = sorted(old + rows, key=lambda r: (int(r["n"]), int(r["trial"])))
 with open("kyber_results.csv", "w", newline="") as fh:
-    w = csv.DictWriter(fh, fieldnames=fieldnames)
+    w = csv.DictWriter(fh, fieldnames=fieldnames, restval="")
     w.writeheader()
     w.writerows(rows)
 print("saved kyber_results.csv")
