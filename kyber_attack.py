@@ -78,7 +78,8 @@ def find_secret(B, Ap, tp, q, eta):
     return None
 
 
-def attack(pk, n, k, q=Q, eta=2, schedule=DEFAULT_SCHEDULE, time_budget=None, verbose=True):
+def attack(pk, n, k, q=Q, eta=2, schedule=DEFAULT_SCHEDULE, time_budget=None, verbose=True,
+           info=None):
     """Progressive-BKZ primal attack. Returns (s, method, seconds) or None."""
     A, t = pk
     Ap, tp = unroll(A, t, n, k)
@@ -87,7 +88,7 @@ def attack(pk, n, k, q=Q, eta=2, schedule=DEFAULT_SCHEDULE, time_budget=None, ve
     def check(basis):
         return find_secret(basis, Ap, tp, q, eta)
 
-    res = progressive_bkz(B, check, schedule=schedule, time_budget=time_budget, verbose=verbose)
+    res = progressive_bkz(B, check, schedule=schedule, time_budget=time_budget, verbose=verbose, info=info)
     if res is None:
         return None
     s_flat, method, secs = res

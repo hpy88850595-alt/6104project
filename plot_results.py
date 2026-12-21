@@ -49,7 +49,7 @@ fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.6), sharey=True)
 panel(axes[0], load("ntru_results_v1.csv"), load("ntru_results.csv"),
       "NTRU  (lattice dim = 2N,  N = 31..127)")
 panel(axes[1], load("kyber_results_v1.csv"), load("kyber_results.csv"),
-      "Baby Kyber, k=2, q=3329  (dim = 2nk+1,  n = 8..64)")
+      "Baby Kyber, k=2, q=3329  (dim = 2nk+1,  n = 8..72)")
 axes[0].set_ylabel("time to recover private key (s, log scale)")
 for ax in axes:
     ax.legend(loc="upper left", fontsize=9)

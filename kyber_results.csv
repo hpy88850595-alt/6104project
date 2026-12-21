@@ -23,3 +23,5 @@ n,k,module_dim,lattice_dim,trial,predicted_b,method,seconds
 60,2,120,241,1,<=50,prog-BKZ-44,111.11
 64,2,128,257,0,<=50,prog-BKZ-44,132.38
 64,2,128,257,1,<=50,prog-BKZ-44,135.77
+72,2,144,289,0,58,FAIL,
+72,2,144,289,1,58,FAIL,

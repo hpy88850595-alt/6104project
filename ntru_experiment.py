@@ -20,7 +20,8 @@ for N in NS:
     for t in range(TRIALS):
         s = NTRU(N=N, seed=1000 * N + t)
         h, _ = s.keygen()
-        res = attack(h, N, s.p, s.q, time_budget=BUDGET, verbose=False)
+        info = {}
+        res = attack(h, N, s.p, s.q, time_budget=BUDGET, verbose=False, info=info)
         row = dict(N=N, q=s.q, d=s.d, lattice_dim=2 * N, trial=t,
                    predicted_b=predicted_block_size(N, s.q, s.d) or "<=50")
         if res is None:
@@ -30,6 +31,9 @@ for N in NS:
             m = s.random_message()
             assert decrypt_with(s.encrypt(m), f, fp, N, s.p, s.q) == m
             row.update(method=method, seconds=round(secs, 2))
+        # how far the attack got and why it stopped (the budget is only checked between rounds)
+        row.update(last_block=info["last_block"], stop=info["stop"],
+                   total_seconds=round(info["seconds"], 2))
         rows.append(row)
         print(row, flush=True)
 
